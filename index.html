@@ -1,0 +1,1293 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SKINOVA - Glow Like a Star</title>
+<link href="https://fonts.googleapis.com/css2?family=Lora:wght@400;700&family=Noto+Sans+Thai:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+    /* ======================
+      General Reset & Fonts
+    ====================== */
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body { 
+        background:#FDFDFD; 
+        color:#444; overflow-x:hidden; font-family: 'Noto Sans Thai', sans-serif;
+        position: relative; 
+        z-index: 0;
+    }
+    h1, h2, h3 { font-family: 'Lora', serif; }
+    a { text-decoration:none; color:inherit; }
+    img { max-width:100%; display:block; }
+    .container { max-width:1100px; margin:0 auto; padding:0 20px;}
+    
+    /* *NEW*: Keyframes สำหรับปุ่มอลังการ (Rose Gold Pulse) */
+    @keyframes roseGlowPulse {
+        0% { box-shadow: 0 0 0 0 rgba(165, 125, 132, 0.4); }
+        50% { box-shadow: 0 0 20px 8px rgba(165, 125, 132, 0.8); }
+        100% { box-shadow: 0 0 0 0 rgba(165, 125, 132, 0.4); }
+    }
+    
+    button { 
+        background: var(--primary-rose); 
+        color: white; 
+        border: none; 
+        padding: 10px 20px; 
+        border-radius: 5px; 
+        cursor: pointer; 
+        transition: background 0.4s, transform 0.4s, box-shadow 0.4s;
+        font-weight: 700;
+        letter-spacing: 1px;
+        /* *NEW*: เพิ่มขอบทองเล็กน้อยเพื่อความหรูหรา */
+        border: 2px solid transparent; 
+        position: relative;
+        overflow: hidden;
+        z-index: 1;
+    }
+    
+    /* *NEW*: ลูกเล่นแสงวิ่งบนปุ่ม */
+    button::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 30%;
+        height: 100%;
+        background: rgba(255, 255, 255, 0.3);
+        transform: skewX(-20deg);
+        transition: left 0.5s;
+        z-index: 2;
+    }
+    
+    button:hover::before {
+        left: 120%;
+    }
+    
+    button:hover { 
+        background: var(--gold-accent); 
+        transform: translateY(-3px) scale(1.02); /* เด้งขึ้นเล็กน้อย */
+        box-shadow: 0 8px 25px rgba(0,0,0,0.3); 
+        border-color: var(--primary-rose); 
+        animation: roseGlowPulse 1.5s infinite; /* *NEW*: เพิ่ม Glow Animation */
+    }
+    
+    /* *NEW*: ปุ่มรอง (สำหรับ Close, - , X) ให้ลูกเล่นน้อยลง */
+    #cartPopup button {
+        animation: none !important; /* ยกเลิก Glow Animation */
+    }
+    
+    #cartPopup button:hover {
+        transform: scale(1.05) !important;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.2) !important;
+    }
+
+
+    /* ======================
+      Brand Colors (Luxury Gold & Rose)
+    ====================== */
+    :root {
+      --primary-rose: #A57D84; /* Rose Gold หลัก */
+      --accent-pink: #F0CFCF; /* Nude Pink อ่อน */
+      --gold-accent: #B89C6F; /* ทองคำหรูหรา */
+      --text-color: #333; 
+      --bg-color-light: #FFFAFA; 
+      --shadow-color-subtle: rgba(165,125,132,0.15); 
+      --shadow-color-main: rgba(165,125,132,0.4);
+    }
+
+    /* ... (โค้ดส่วน BACKGROUND ANIMATION CONTAINER & KEYFRAMES เดิม) ... */
+    .background-particles {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        z-index: -1; 
+        background: #FFFEF5; 
+    }
+
+    .particle {
+        position: absolute;
+        border-radius: 50%; 
+        opacity: 0; 
+        animation: floatAndFadeBig 75s infinite ease-in-out; 
+    }
+    
+    @keyframes floatAndFadeBig {
+        0% { transform: translateY(100vh) translateX(var(--start-x)) scale(var(--initial-scale, 0.5)); opacity: 0; }
+        5% { opacity: 1; } 
+        50% { 
+            transform: translateY(50vh) translateX(calc(var(--start-x) + var(--offset-x-mid))) scale(var(--mid-scale, 1.2)); 
+            opacity: 1; 
+        } 
+        95% { opacity: 1; }
+        100% { transform: translateY(-10vh) translateX(calc(var(--start-x) + var(--offset-x-end))) scale(0.8); opacity: 0; }
+    }
+    
+    .tiny-sparkle {
+        position: absolute;
+        width: var(--sparkle-size);
+        height: var(--sparkle-size);
+        opacity: 0;
+        animation: floatAndTwinkle 5s infinite ease-out; 
+        border-radius: 0%; 
+        transform: rotate(var(--sparkle-rotate, 45deg));
+    }
+    
+    @keyframes floatAndTwinkle {
+        0% { transform: translateY(100vh) translateX(var(--sparkle-start-x)) scale(0) rotate(45deg); opacity: 0; }
+        20% { opacity: 1; transform: translateY(80vh) translateX(calc(var(--sparkle-start-x) + var(--sparkle-offset-x1))) scale(1) rotate(60deg); }
+        50% { opacity: 1; transform: translateY(50vh) translateX(calc(var(--sparkle-start-x) + var(--sparkle-offset-x2))) scale(1.1) rotate(30deg); }
+        80% { opacity: 1; transform: translateY(20vh) translateX(calc(var(--sparkle-start-x) + var(--sparkle-offset-x3))) scale(1) rotate(70deg); }
+        100% { transform: translateY(-10vh) translateX(calc(var(--sparkle-start-x) + var(--sparkle-offset-x4))) scale(0) rotate(45deg); opacity: 0; }
+    }
+
+
+    /* ... (โค้ดส่วน CONTENT LAYOUT และ Navigation เดิม) ... */
+    section {
+      opacity: 0; 
+      visibility: hidden; 
+      position: absolute; 
+      top: 0;
+      width: 100%;
+      transform: translateY(20px); 
+      transition: opacity 0.5s ease-out, transform 0.5s ease-out, visibility 0.5s;
+      padding:120px 20px 80px; z-index:1;
+      background-color: transparent; 
+    }
+    section.active { 
+        opacity: 1; 
+        visibility: visible;
+        position: relative; 
+        transform: translateY(0); 
+        background-color: rgba(255, 255, 255, 0.95); 
+    }
+    
+    .section-title { 
+        color:var(--primary-rose); margin-bottom:60px; text-align:center; 
+        font-size:3.5em; font-weight:700;
+        border-bottom: 2px solid var(--accent-pink);
+        padding-bottom: 10px;
+        letter-spacing: 2px;
+    }
+    
+    header { 
+        position:fixed; top:0; width:100%; 
+        background:rgba(255,255,255,0.9); 
+        backdrop-filter: blur(5px); 
+        box-shadow:0 2px 20px var(--shadow-color-subtle); z-index:1000;
+        border-bottom: 1px solid var(--accent-pink);
+    }
+    .nav-container { 
+        display:flex; 
+        justify-content:space-between; 
+        align-items:center; 
+        padding: 0 20px;
+    }
+    .logo { 
+        font-size: 1.8em; font-weight: 700; color: var(--primary-rose); letter-spacing: 3px;
+        font-family: 'Lora', serif;
+        text-shadow: 1px 1px 3px var(--accent-pink); 
+    }
+    nav { margin: 0 auto; } 
+    nav ul { list-style:none; display:flex; gap:35px; padding:20px 0;}
+    nav ul li { cursor:pointer; font-weight:bold; color:var(--text-color); position:relative; transition: all 0.3s;}
+    nav ul li:hover { color:var(--gold-accent); transform: translateY(-2px); }
+    nav ul li.active-nav { color:var(--primary-rose); font-weight: 700; }
+    nav ul li.active-nav:after { content:''; position:absolute; bottom:-5px; left:0; width:100%; height:3px; background:var(--primary-rose); transition: width 0.3s;}
+
+    #cartIconContainer {
+        position: relative;
+        cursor: pointer;
+        font-size: 1.8em;
+        color: var(--primary-rose);
+        padding: 10px;
+        transition: transform 0.3s;
+        line-height: 1; 
+    }
+    #cartIconContainer:hover {
+        transform: scale(1.1);
+    }
+    .cart-badge {
+        position: absolute;
+        top: 5px;
+        right: 5px;
+        background: var(--gold-accent);
+        color: white;
+        border-radius: 50%;
+        padding: 2px 7px;
+        font-size: 0.5em;
+        font-weight: 700;
+        min-width: 20px;
+        text-align: center;
+        border: 1px solid white;
+        box-shadow: 0 0 5px rgba(0,0,0,0.3);
+    }
+    @keyframes pulseGlow {
+        0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(184, 156, 111, 0.4); }
+        70% { transform: scale(1.2); box-shadow: 0 0 0 10px rgba(184, 156, 111, 0); }
+        100% { transform: scale(1); }
+    }
+    .cart-badge.pulse {
+        animation: pulseGlow 0.5s ease-out;
+    }
+
+    /* ... (โค้ดส่วน Home & About Us Section เดิม) ... */
+    .hero-area {
+      display:grid; grid-template-columns: 1fr 1.1fr; gap:60px;
+      align-items:center; max-width:1000px; margin:0 auto; padding:40px 0;
+    }
+    .hero-text h1 { font-size:5em; color:var(--primary-rose); margin-bottom:5px; letter-spacing:5px; font-weight:700;}
+    .hero-text h2 { font-size:1.6em; color:var(--text-color); margin-bottom:25px; font-weight:400; font-family: 'Noto Sans Thai', sans-serif; font-style: italic;}
+    .hero-text p {
+        font-size: 1.1em; 
+        line-height: 1.8;
+    }
+    .hero-img { 
+        position: relative; 
+        overflow: hidden; 
+        border: 3px solid var(--accent-pink); 
+        border-radius:10px;
+        box-shadow:0 0 0 10px rgba(255, 255, 255, 0.5), 0 15px 40px var(--shadow-color-main); 
+        transition: box-shadow 0.4s;
+    }
+    .hero-img img { 
+      border: none;
+      box-shadow: none;
+      border-radius:8px; 
+      margin-bottom:0;
+      transition: transform 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94); 
+    }
+    .hero-img:hover img { 
+        transform: scale(1.08); 
+    }
+    .about-section {
+        background-color: var(--bg-color-light);
+        padding: 80px 20px;
+        text-align: center;
+        margin-top: 80px;
+        border-top: 2px dashed var(--accent-pink);
+    }
+    .about-content {
+        max-width: 900px;
+        margin: 0 auto;
+        display: grid;
+        grid-template-columns: 1fr; 
+        gap: 40px;
+        align-items: center;
+        text-align: center;
+    }
+    .about-image {
+        position: relative;
+        overflow: hidden;
+        border-radius: 10px;
+        box-shadow: 0 10px 30px var(--shadow-color-main);
+        transition: transform 0.4s, box-shadow 0.4s;
+        border: 2px solid var(--gold-accent);
+        order: -1; 
+        max-width: 500px; 
+        margin: 0 auto 30px auto; 
+    }
+    .about-image img {
+        border-radius: 10px;
+        box-shadow: none; 
+        transition: transform 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        border: none; 
+    }
+    .about-text {
+        text-align: center; 
+        line-height: 1.8;
+        font-size: 1.1em;
+        color: var(--text-color);
+        max-width: 700px; 
+        margin: 0 auto;
+    }
+
+
+    /* ======================
+      Shop Section (Product Card and Tab Button)
+    ====================== */
+    .tab-nav { display:flex; justify-content:center; flex-wrap:wrap; gap:10px; margin-bottom:40px; border-bottom: 1px solid var(--accent-pink); padding-bottom: 15px; }
+    
+    .tab-button {
+        background: #fff;
+        color: var(--text-color);
+        border: 1px solid var(--accent-pink);
+        padding: 10px 20px;
+        border-radius: 20px; 
+        cursor: pointer;
+        transition: all 0.3s;
+        font-weight: 400;
+        position: relative;
+    }
+    
+    /* *NEW*: ลูกเล่นปุ่ม Tab */
+    .tab-button:hover {
+        background: var(--accent-pink);
+        transform: translateY(-2px) scale(1.05); /* เด้งและขยาย */
+        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    }
+    .tab-button.active { 
+        background: var(--primary-rose); 
+        color: white; 
+        transform: translateY(-3px) scale(1.08); 
+        box-shadow: 0 10px 25px var(--shadow-color-main); 
+        border-color: var(--primary-rose); 
+    }
+    
+    .products-container { display:flex; flex-wrap:wrap; gap:30px; justify-content:center; }
+    
+    /* Product Card */
+    .product-card { 
+        background:#fff; 
+        padding:20px; 
+        border-radius:10px; 
+        border:1px solid var(--accent-pink); 
+        width:280px; 
+        text-align:center; 
+        transition:transform 0.3s, box-shadow 0.3s; 
+        box-shadow:0 5px 15px var(--shadow-color-subtle); 
+        display: flex; 
+        flex-direction: column;
+        justify-content: space-between; 
+        height: auto; 
+    }
+    .product-card:hover { 
+        transform: translateY(-5px); 
+        box-shadow: 0 10px 30px var(--shadow-color-main); 
+        border-color: var(--primary-rose); 
+    }
+    
+    .product-card img {
+        height: 180px; 
+        object-fit: contain; 
+        margin-bottom: 15px;
+        border-radius: 5px;
+    }
+    
+    .product-card h3 {
+        font-size: 1.2em;
+        color: var(--primary-rose);
+        margin-bottom: 5px;
+        font-weight: 700;
+        min-height: 40px; 
+    }
+    
+    .product-card p {
+        font-size: 1.1em;
+        color: var(--gold-accent);
+        font-weight: 700;
+        margin-bottom: 15px;
+    }
+    
+    /* ปุ่ม Add to Cart */
+    .product-card button {
+        margin-top: auto; 
+        width: 100%;
+        font-size: 0.95em;
+        padding: 12px 15px;
+        border: 2px solid var(--primary-rose); 
+    }
+    
+    /* *NEW*: เพิ่มลูกเล่นให้ปุ่ม Add to Cart */
+    .product-card button:hover {
+        background: var(--gold-accent);
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        border-color: var(--primary-rose);
+        animation: roseGlowPulse 1.5s infinite;
+    }
+    
+    /* Cart Popup Animation */
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translate(-50%, -50%) scale(0.9); }
+        to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+    }
+    #cartPopup { display:none;position:fixed;top:50%;left:50%;transform:translate(-50%,-50%); background:#fff;padding:30px;border-radius:10px;box-shadow:0 15px 40px rgba(0,0,0,0.3); z-index:2000;width:90%;max-width:500px; border:3px solid var(--primary-rose); animation: fadeIn 0.3s ease-out; }
+    .cart-item { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; padding-bottom: 5px; border-bottom: 1px dotted #ccc; }
+
+
+    /* ... (โค้ดส่วน Reviews, Contact, Quiz และ Footer เดิม) ... */
+    .review-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 30px; max-width: 1000px; margin: 0 auto; }
+    
+    .review-card-new { 
+        background: var(--bg-color-light); 
+        padding: 25px; 
+        border-radius: 10px; 
+        box-shadow: 0 5px 15px rgba(0,0,0,0.1); 
+        transition: all 0.5s;
+        border: 2px solid var(--accent-pink);
+    }
+    
+    .review-card-new:hover {
+        transform: scale(1.02);
+        box-shadow: 0 0 10px var(--primary-rose), 0 5px 20px var(--shadow-color-main); 
+        border-color: var(--primary-rose);
+    }
+    
+    .review-card-new p { font-style: italic; margin: 15px 0; line-height: 1.6; }
+    .review-card-new .author { text-align: right; font-weight: 700; color: var(--gold-accent); border-top: 1px solid var(--accent-pink); padding-top: 10px; }
+    
+    .contact-card {
+        max-width: 600px; 
+        padding: 40px; 
+        border-radius: 15px; 
+        background: #fff; 
+        box-shadow: 0 10px 40px var(--shadow-color-main); 
+        text-align: center;
+        border: 3px solid var(--primary-rose); 
+        margin: 0 auto;
+    }
+    
+    #contact-page img {
+        transition: transform 0.4s ease-out, box-shadow 0.4s;
+        border-radius: 50%;
+        width: 150px; 
+        height: 150px; 
+        object-fit: cover; 
+        border: 3px solid var(--primary-rose);
+        box-shadow: 0 5px 15px var(--shadow-color-subtle);
+        margin: 0 auto 10px auto;
+    }
+    #contact-page img:hover {
+        transform: scale(1.05) rotate(2deg); 
+        box-shadow: 0 0 0 5px var(--gold-accent), 0 10px 30px rgba(0,0,0,0.5);
+    }
+    .contact-card > p { display: none; } 
+
+    .contact-info-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 15px 30px;
+        margin-top: 30px;
+        padding-top: 20px;
+        border-top: 1px dashed var(--accent-pink);
+        text-align: left;
+    }
+    .contact-info-grid p {
+        font-size: 1.05em;
+        color: var(--text-color);
+    }
+    .contact-info-grid strong {
+        color: var(--primary-rose);
+        font-weight: 700;
+    }
+
+    .social-links { margin-top: 40px !important; }
+    .social-links a {
+        font-size: 1.2em;
+        padding: 5px 10px;
+        border-bottom: 2px solid transparent;
+        transition: color 0.3s, border-color 0.3s;
+        font-family: 'Lora', serif;
+        font-weight: 700 !important;
+    }
+    .social-links a:hover {
+        color: var(--gold-accent) !important;
+        border-bottom-color: var(--gold-accent);
+    }
+
+    .quiz-question { margin-bottom: 20px; text-align: left; }
+    .quiz-question label { display: block; margin-bottom: 5px; font-weight: 700; color: var(--primary-rose); }
+    .quiz-question select { width: 100%; padding: 10px; border: 1px solid var(--accent-pink); border-radius: 5px; background: #fff; }
+    .quiz-result { margin-top: 30px; padding: 15px; border: 2px dashed var(--gold-accent); background: var(--bg-color-light); border-radius: 8px; font-weight: 700; text-align: center; }
+
+
+    footer { text-align: center; padding: 20px; background: var(--primary-rose); color: white; font-size: 0.9em; margin-top: 50px; }
+
+    @media(max-width:900px){
+        .review-grid { grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+        .contact-info-grid { grid-template-columns: 1fr; text-align: center; } 
+    }
+    @media(max-width:768px){
+      .hero-area { grid-template-columns: 1fr; text-align:center; gap: 40px;}
+      .hero-img { order:-1; }
+      .hero-text h1 { font-size:3.5em;}
+      .section-title { font-size: 2.5em; margin-bottom: 40px; }
+      .products-container { gap: 15px; }
+      .product-card { width: 45%; max-width: none; } 
+      nav ul { gap: 15px; }
+      .logo { font-size: 1.5em; }
+    }
+    @media(max-width:550px){
+        .product-card { width: 90%; max-width: 300px; } 
+    }
+</style>
+</head>
+<body>
+    
+<div class="background-particles"></div>
+
+    <header>
+        <div class="container nav-container">
+            <div class="logo">SKINOVA</div>
+            <nav>
+                <ul>
+                    <li data-page="home" class="active-nav">แบรนด์</li>
+                    <li data-page="shop">Shop</li>
+                    <li data-page="reviews">รีวิว</li>
+                    <li data-page="quiz">ควิซ</li>
+                    <li data-page="contact-page">Contact</li>
+                </ul>
+            </nav>
+            <div id="cartIconContainer" onclick="showCart()">
+                <span id="cartCount" class="cart-badge">0</span>
+                <span class="cart-icon">🛒</span>
+            </div>
+        </div>
+    </header>
+
+    <section id="home" class="active">
+        <div class="hero-area container">
+            <div class="hero-text">
+                <h1>SKINOVA</h1>
+                <h2>Glow Like a Star, Smell Like a Dream</h2>
+                <p style="font-size: 1.1em; line-height: 1.8;">For Women Who Glow Differently. ค้นพบออร่าเฉพาะตัวของคุณด้วยโลชั่นหรูที่เน้นความบริสุทธิ์ของผิวและกลิ่นหอมชวนฝัน</p>
+                <button onclick="showPage('shop')">DISCOVER NOW ✨</button>
+            </div>
+            <div class="hero-img">
+                <img src="แบรนด์.png" alt="SKINOVA Hero Product">
+            </div>
+        </div>
+
+        <div class="about-section">
+            <h2 class="section-title">เกี่ยวกับ SKINOVA</h2>
+            <div class="about-content container">
+                
+                <div class="about-image">
+                    <img src="แบรนด์ดิ้ง.jpg" alt="SKINOVA Brand Story">
+                </div>
+                
+                <div class="about-text">
+                    <p>ที่ <strong>SKINOVA</strong> เราเชื่อว่าความงามที่แท้จริงเริ่มต้นจากผิวที่เปล่งประกายจากภายใน สู่ภายนอก ด้วยปรัชญา <strong>"Glow Like a Star, Smell Like a Dream"</strong> เรามุ่งมั่นที่จะรังสรรค์ผลิตภัณฑ์บำรุงผิวให้เป็นมากกว่าโลชั่น แต่เป็นประสบการณ์แห่งความหรูหรา ที่จะปรนนิบัติผิวคุณให้งดงามดุจดวงดาว และหอมกรุ่นชวนหลงใหล</p>
+                    
+                    <h3 style="color: var(--gold-accent); margin-top: 25px; margin-bottom: 10px; font-size: 1.5em; text-align: center;">⭐ ผลิตภัณฑ์ที่คัดสรรมาเพื่อคุณ ⭐</h3>
+                    <p>SKINOVA คัดสรรเฉพาะโลชั่นและผลิตภัณฑ์บำรุงผิวที่ดีที่สุดจากแบรนด์ชั้นนำมากมายทั่วโลก รวมถึงแบรนด์ของเราเอง (SKINOVA) เพื่อให้คุณเลือกผลิตภัณฑ์ที่ตรงกับความต้องการของผิวคุณที่สุด</p>
+                    <ul style="list-style-type: disc; margin-left: 0; text-align: center; font-size: 0.95em;">
+                        <li style="text-align: left;">SKINOVA (แบรนด์หลัก), L'Oréal, Garnier, NIVEA, Vaseline, KA, Hawaiian, Biore, MizuMi, Banana Boat, Anessa</li>
+                        <li style="text-align: left;">Eucerin, Leocrema, CeraVe, Palmer's, Neutrogena, Sunplay, CHUBBY, Jovina, Smooto, Mille, Maybelline, Merrez'ca</li>
+                        <li style="text-align: left;">Malissa Kiss, SEPHORA, Oriental Princess, Bath & Body Works, Victoria's Secret, Chupa Chups, Cute Press และแบรนด์คุณภาพอื่นๆ</li>
+                    </ul>
+
+                    <p style="margin-top: 20px;">เราเข้าใจถึงความต้องการของผู้หญิงยุคใหม่ ที่ต้องการดูแลตัวเองในทุกมิติ <strong>SKINOVA</strong> จึงไม่ใช่แค่แบรนด์ แต่คือเพื่อนคู่ใจ ที่จะพาคุณไปค้นพบ <strong>"ออร่าเฉพาะตัว"</strong> ที่ซ่อนอยู่ในคุณ เพื่อให้คุณเปล่งประกายได้ในแบบของคุณเอง มาร่วมเป็นส่วนหนึ่งของครอบครัว SKINOVA และสัมผัสประสบการณ์แห่งความงามที่แตกต่างกันนะคะ</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="shop">
+        <h2 class="section-title">Shop Our Products</h2>
+        <div class="container">
+            <div class="tab-nav">
+                <button class="tab-button active" data-category="ผิวขาว">โลชั่นผิวขาว</button>
+                <button class="tab-button" data-category="กันแดด">โลชั่นกันแดด</button>
+                <button class="tab-button" data-category="ชุ่มชื่น">โลชั่นผิวชุ่มชื่น</button>
+                <button class="tab-button" data-category="โทนอัพ">โลชั่นโทนอัพ</button>
+                <button class="tab-button" data-category="ผิวหอม">โลชั่นผิวหอม</button>
+            </div>
+
+            <div id="product-display" class="products-container">
+            </div>
+            
+        </div>
+    </section>
+
+    <div id="cartPopup">
+        <h3>ตะกร้าสินค้าของคุณ</h3>
+        <div id="cartItems"></div>
+        <p id="cartTotal"></p>
+        
+        <div id="customerInfoForm" style="margin-top: 20px; padding-top: 20px; border-top: 1px dashed var(--accent-pink);">
+            <h4>ข้อมูลจัดส่ง</h4>
+            <input type="text" id="customerName" placeholder="ชื่อ-นามสกุล" required style="width: 100%; padding: 10px; margin-bottom: 10px; border: 1px solid #ccc; border-radius: 5px;">
+            <input type="tel" id="customerPhone" placeholder="เบอร์โทรศัพท์" required style="width: 100%; padding: 10px; margin-bottom: 10px; border: 1px solid #ccc; border-radius: 5px;">
+            <textarea id="customerAddress" placeholder="ที่อยู่จัดส่งโดยละเอียด" required style="width: 100%; padding: 10px; margin-bottom: 10px; border: 1px solid #ccc; border-radius: 5px;"></textarea>
+        </div>
+
+        <div style="display:flex; justify-content:space-between; margin-top:25px;">
+             <button onclick="confirmAndPrintOrder()" style="background:var(--gold-accent); margin-right: 10px; flex: 2;">ยืนยันคำสั่งซื้อและพิมพ์ใบเสร็จ 🖨️</button>
+            <button onclick="closeCart()" style="background:var(--text-color); flex:1;">ปิด</button>
+        </div>
+    </div>
+
+    <section id="reviews">
+        <h2 class="section-title">รีวิวจากลูกค้าตัวจริง</h2>
+        <div class="container review-grid" id="review-grid">
+            </div>
+    </section>
+
+    <section id="quiz">
+        <h2 class="section-title">ค้นหาโลชั่นที่เหมาะกับออร่าคุณ</h2>
+        <div class="container" style="max-width: 500px; padding: 30px; border-radius: 10px; background: #fff; box-shadow: 0 5px 15px var(--shadow-color-subtle);">
+            <div class="quiz-question">
+                <label for="q1">1. สภาพผิวของคุณเป็นแบบใด?</label>
+                <select id="q1">
+                    <option value="">-- กรุณาเลือก --</option>
+                    <option value="ผิวแห้ง">ผิวแห้ง/ขาดความชุ่มชื้น</option>
+                    <option value="ผิวคล้ำ">ผิวคล้ำ/สีผิวไม่สม่ำเสมอ</option>
+                    <option value="ผิวธรรมดา">ผิวธรรมดา</option>
+                </select>
+            </div>
+            <div class="quiz-question">
+                <label for="q2">2. ผลลัพธ์ที่คุณต้องการจากโลชั่น?</label>
+                <select id="q2">
+                    <option value="">-- กรุณาเลือก --</option>
+                    <option value="ป้องกันแสงแดด">ต้องการการป้องกันแสงแดด</option>
+                    <option value="ผิวกระจ่างใส">ต้องการผิวกระจ่างใสเร่งด่วน</option>
+                    <option value="กลิ่นหอมติดทน">ต้องการกลิ่นหอมหรูติดทน</option>
+                    <option value="เพิ่มความชุ่มชื้น">ต้องการความชุ่มชื้นยาวนาน</option>
+                </select>
+            </div>
+            <button onclick="showQuizResult()">ดูผลคำแนะนำ</button>
+            <div id="quizResult" class="quiz-result"></div>
+        </div>
+    </section>
+    
+ <section id="contact-page">
+    <h2 class="section-title">ช่องทางการติดต่อ</h2>
+    <div class="container contact-card">
+        
+        <div style="margin-bottom: 30px;">
+            <img src="ceo.png" alt="CEO Natthida Yatikul">
+        </div>
+        
+        <p style="font-size: 1.1em; line-height: 1.6; margin-bottom: 25px; color: var(--primary-rose);">
+       ทีมงาน SKINOVA ยินดีให้คำแนะนำในการเลือกโลชั่นที่เหมาะสมกับออร่าของคุณค่ะ 
+        </p>
+
+        <div class="contact-info-grid">
+            <p><strong>CEO:</strong> นางสาวณัฐธิดา ยาติกุล</p>
+            <p><strong>ตำแหน่ง:</strong> ผู้ก่อตั้งและประธานเจ้าหน้าที่บริหาร</p>
+            <p><strong>Email:</strong> natthidayatikul@gmail.com</p>
+            <p><strong>โทร:</strong> 092-909-0820</p>
+        </div>
+
+        <div class="social-links" style="display: flex; justify-content: center; gap: 40px;">
+            <a href="https://line.me/ti/p/VmsWhtiQhp" target="_blank" style="color: var(--primary-rose);">💬 Line</a>
+            <a href="https://www.instagram.com/axgxst.1_frx_?igsh=MXBndGJrazQ4N3loZA%3D%3D" target="_blank" style="color: var(--primary-rose);">📸 Instagram</a>
+            <a href="https://www.facebook.com/share/1GQ69gqM2b/" target="_blank" style="color: var(--primary-rose);">📘 Facebook</a>
+        </div>
+        
+        <button onclick="window.open('https://line.me/ti/p/VmsWhtiQhp', '_blank')" style="margin-top: 30px;">สอบถามทันที!</button>
+    </div>
+</section>
+
+    <footer>
+        SKINOVA | &copy; 2025. Glow Like a Star, Smell Like a Dream.
+    </footer>
+
+<script>
+    /* =========================================================================================
+      DATA (Product and Review data retained)
+    ========================================================================================= */
+    const productsData = [
+        // โลชั่นผิวขาว (12 items total)
+        { name: "CITRA ซิตร้า เซรั่ม กันแดด วอเตอร์เมลอน มิ้นท์ SPF50 PA++++", price: 189, category: "ผิวขาว", img: "white1.jpg" }, 
+        { name: "Aura Booster C", price: 319, category: "ผิวขาว", img: "white2.jpg" },
+        { name: "Loreal White Perfect", price: 219, category: "ผิวขาว", img: "white3.jpg" },
+        { name: "Garnier Bright Complete", price: 179, category: "ผิวขาว", img: "white4.jpg" },
+        { name: "MizuMi B3 AHA Intense White Body Booster 250 g.", price: 345, category: "ผิวขาว", img: "white5.jpg" }, 
+        { name: "Vaseline วาสลีน โปร เดอร์มา บอดี้ โลชั่น 3 ไบรท์เทนนิ่ง 250 มล.", price: 189, category: "ผิวขาว", img: "white6.jpg" }, 
+        { name: "INGU Brightening Pineapple Body Lotion", price: 690, category: "ผิวขาว", img: "white7.jpg" }, 
+        { name: "Smooth E White Skin Therapie Body Lotion", price: 729, category: "ผิวขาว", img: "white8.jpg" }, 
+        { name: "BHAESAJ Extra Whitening Lotion Alpha Arbutin and Vitamin B3 Formula (400ml.)", price: 103, category: "ผิวขาว", img: "white9.jpg" }, 
+
+        // โลชั่นกันแดด (12 items total)
+        { name: "Sun Defence Chic SPF50", price: 449, category: "กันแดด", img: "sunscreen1.jpg" },
+        { name: "White Sun Cooling Body Lotion SPF50 PA+++", price: 169, category: "กันแดด", img: "sunscreen2.jpg" },
+        { name: "KA Sunscreen Spray", price: 199, category: "กันแดด", img: "sunscreen3.jpg" },
+        { name: "Hawaiian Sunblock", price: 239, category: "กันแดด", img: "sunscreen4.png" },
+        { name: "Sunplay Skin Aqua UV Super Moisture Body Gel", price: 429, category: "กันแดด", img: "sunscreen5.jpg" }, 
+        { name: "VASELINE HEALTHY BRIGHT DAILY SUN REFRESHING SERUM", price: 189, category: "กันแดด", img: "sunscreen6.png" }, 
+        { name: "BIORE UV BODY CARE SERUM INTENSIVE AURA", price: 249, category: "กันแดด", img: "sunscreen7.jpg" }, 
+        { name: "Cathy Doll Aqua Sun Non Greasy", price: 179, category: "กันแดด", img: "sunscreen8.jpg" }, 
+        { name: "Mizumi Uv Bright Body Serum", price: 390, category: "กันแดด", img: "sunscreen9.jpg" }, 
+
+        // โลชั่นผิวชุ่มชื่น (12 items total)
+        { name: "Velvet Moisture", price: 289, category: "ชุ่มชื่น", img: "moist1.png" },
+        { name: "Eucerin pH5 Dry Sensitive Skin Hydro Boost Cream", price: 309, category: "ชุ่มชื่น", img: "moist2.jpg" },
+        { name: "Leocrema Argan Oil", price: 195, category: "ชุ่มชื่น", img: "moist3.jpg" },
+        { name: "Cucumber Moisturising", price: 165, category: "ชุ่มชื่น", img: "moist4.jpg" },
+        { name: "Eucerin Urea Repair plus 5% Urea Lotion 48H Long-Lasting Hydration", price: 990, category: "ชุ่มชื่น", img: "moist5.jpg" }, 
+        { name: "La Roche-Posay LIPIKAR FLUID", price: 500, category: "ชุ่มชื่น", img: "moist6.jpg" }, 
+        { name: "Jergens Brightening Ultra Nourish Body Serum", price: 169, category: "ชุ่มชื่น", img: "moist7.jpg" }, 
+        { name: "Johnson Body Care 24 Hour Lasting Moisture", price: 165, category: "ชุ่มชื่น", img: "moist8.jpg" }, 
+        { name: "Garnier Bright Complete Extra Brightening Repairing Serum", price: 159, category: "ชุ่มชื่น", img: "moist9.jpg" }, 
+
+        // โลชั่นโทนอัพ (12 items total)
+        { name: "Sunplay Skin Aqua Tone Up UV Essence", price: 479, category: "โทนอัพ", img: "toneup1.jpg" },
+        { name: "CHUBBY TONE UP DAILY FILTER", price: 299, category: "โทนอัพ", img: "toneup2.jpg" },
+        { name: "Skin Setting Tone-Up Sun Base SPF50+ PA+++", price: 250, category: "โทนอัพ", img: "toneup3.jpg" },
+        { name: "Jovina Cosmetics Hello Tone Up SPF 50 PA++++", price: 215, category: "โทนอัพ", img: "toneup4.jpg" },
+        { name: "Worshi Tone UP Cream Whitening Real Skin SPF 50 PA++", price: 269, category: "โทนอัพ", img: "toneup5.jpg" }, 
+        { name: "BONWON SNOW PERFECT SUNSCREEN", price: 200, category: "โทนอัพ", img: "toneup6.jpg" }, 
+        { name: "AENNA WHITE ROSE TONE UP BODY LOTION", price: 108, category: "โทนอัพ", img: "toneup7.jpg" }, 
+        { name: "GIGISKIN TONE UP", price: 325, category: "โทนอัพ", img: "toneup8.jpg" }, 
+        { name: "Carista Rachi Body Bright UV Protection SPF 50 PA +++", price: 289, category: "โทนอัพ", img: "toneup9.png" }, 
+
+        // โลชั่นผิวหอม (12 items total)
+        { name: "Malissa Kiss Whitening Perfume Lotion", price: 289, category: "ผิวหอม", img: "scent1.jpg" },
+        { name: "SEPHORA Cherry Blossom Moisturizing Body Lotion", price: 350, category: "ผิวหอม", img: "scent2.jpg" },
+        { name: "Oriental Princess Blooming Violet Body Lotion", price: 135, category: "ผิวหอม", img: "scent3.jpg" },
+        { name: "Bath & Body Works Super Smooth Body Lotion", price: 750, category: "ผิวหอม", img: "scent4.jpg" },
+        { name: "Yves Rocher Relaxing Body Lotion (Lavandin Black Berry)", price: 359, category: "ผิวหอม", img: "scent5.jpg" }, 
+        { name: "Cute Press Body Lotion (Lovely Peony)", price: 199, category: "ผิวหอม", img: "scent6.jpg" }, 
+        { name: "L’OCCITANE Rose Calisson Body Lotion", price: 1355, category: "ผิวหอม", img: "scent7.jpg" }, 
+        { name: "Victoria’s Secret Fragrance Lotion (Velvet Petal)", price: 750, category: "ผิวหอม", img: "scent8.jpg" }, 
+        { name: "Jo Malone Lime Basil & Mandarin Body & Hand Lotion", price: 3000, category: "ผิวหอม", img: "scent9.jpg" }, 
+
+    ];
+
+    const reviewsData = [
+        { author: "ลูกค้าระดับ VIP A", product: "White Diamond", rating: 5, text: "กลิ่นหอมหรูมาก ใช้แล้วผิวนุ่มขึ้นจริงๆ ค่ะ ผิวดูมีออร่าทันทีที่ทา สั่งซ้ำตลอดไม่เคยเปลี่ยนใจเลยค่ะ" },
+        { author: "น้อง B (Glow)", product: "Hydra Lock 7D", rating: 5, text: "เนื้อครีมบางเบา ไม่เหนียวเหนอะหนะเลย ถูกใจคนขี้ร้อนมากค่ะ ผิวชุ่มชื้นตลอดวันแม้ในห้องแอร์เย็นจัด" },
+        { author: "พี่ C (Star)", product: "Sun Defence Chic SPF50", rating: 4, text: "ใช้สูตรกันแดดแล้วมั่นใจมาก ไม่อุดตันผิว แถมมีกลิ่นหอมอ่อนๆ ปกป้องผิวได้ดีเยี่ยม ไม่แสบผิวเลยค่ะ" },
+        { author: "คุณ D (Dream)", product: "Dreamy Musk", rating: 5, text: "หลงรัก SKINOVA เพราะกลิ่นหอมติดทนทั้งวัน เหมือนฉีดน้ำหอมราคาแพงมากจริงๆ ค่ะ หอมจนคนทักตลอด!" },
+        { author: "แนน E (Pink)", product: "Aura Tone-Up Pink", rating: 5, text: "ผิวดูสว่างขึ้นทันทีหลังทา สูตรโทนอัพคือที่สุดของความเร่งด่วน ไม่วอกไม่ลอย เนียนไปกับผิวสวยมาก" },
+        { author: "ฝน F (Rose)", product: "Velvet Moisture", rating: 5, text: "ผิวที่เคยแห้งลอกดีขึ้นมากตั้งแต่ใช้สูตรชุ่มชื่น ผิวอิ่มน้ำสวยเลย ตอนนี้ผิวเนียนนุ่มจนเพื่อนๆ อิจฉาค่ะ" },
+        { author: "ปลา G (Shine)", product: "White Diamond", rating: 4, text: "คุณภาพเกินราคามากๆ เทียบกับแบรนด์ดังๆ ได้สบายเลยค่ะ ผิวดูใสขึ้นใน 7 วัน คุ้มค่าแก่การลงทุน" },
+        { author: "เมย์ H (Chic)", product: "SKINOVA Aura C", rating: 5, text: "สั่งซ้ำรอบที่ 3 แล้ว ไม่เปลี่ยนใจไปใช้ยี่ห้ออื่นเลยค่ะ ใช้แล้วผิวดีขึ้นเรื่อยๆ จนรู้สึกประทับใจสุดๆ" },
+        { author: "เจี๊ยบ J (Aura)", product: "Perfect White Milk", rating: 5, text: "ผิวขาวใสขึ้นจริงตามที่เคลมไว้ ไม่ผิดหวังเลยค่ะ เนื้อโลชั่นซึมเร็วมาก ไม่ต้องรอนานเลยค่ะ" },
+        { author: "ลี่ L (Starlet)", product: "The Rose Aura", rating: 5, text: "เพิ่งลองใช้ครั้งแรก แต่รู้สึกได้เลยว่าผิวละเอียดขึ้น กลิ่นกุหลาบหอมติดตัวทั้งวันค่ะ" }
+    ];
+
+    const vibrantColors = [
+        '#B89C6F',  
+        '#A57D84',  
+        '#FF69B4', 
+        '#9966CC',  
+        '#007FFF',  
+        '#50C878',  
+        '#FFFFFF'   
+    ];
+
+    /* =========================================================================================
+      BACKGROUND PARTICLES GENERATION (Retained)
+    ========================================================================================= */
+    function createParticles() {
+        const particleContainer = document.querySelector('.background-particles');
+        
+        const numBigParticles = 30; 
+        for (let i = 0; i < numBigParticles; i++) {
+            const particle = document.createElement('div');
+            particle.classList.add('particle');
+            
+            const randomColor = vibrantColors[Math.floor(Math.random() * vibrantColors.length)];
+            
+            particle.style.backgroundColor = randomColor;
+            
+            particle.style.boxShadow = `
+                0 0 30px 10px ${randomColor}d0, 
+                0 0 60px 25px ${randomColor}a0,
+                0 0 100px 40px ${randomColor}50
+            `; 
+
+            const size = Math.random() * 65 + 25; 
+            particle.style.width = `${size}px`;
+            particle.style.height = `${size}px`;
+
+            const startX = Math.random() * 120 - 10; 
+            particle.style.setProperty('--start-x', `${startX}vw`);
+            const offsetXMid = (Math.random() - 0.5) * 60; 
+            const offsetXEnd = (Math.random() - 0.5) * 60; 
+            particle.style.setProperty('--offset-x-mid', `${offsetXMid}vw`);
+            particle.style.setProperty('--offset-x-end', `${offsetXEnd}vw`);
+
+            particle.style.animationDelay = `${Math.random() * 60}s`; 
+            particle.style.animationDuration = `${Math.random() * 50 + 50}s`; 
+
+            particle.style.setProperty('--initial-opacity', `1.0`); 
+            particle.style.setProperty('--mid-scale', `${Math.random() * 0.5 + 1.2}`); 
+
+            particleContainer.appendChild(particle);
+        }
+
+        const numTinySparkles = 50; 
+        for (let i = 0; i < numTinySparkles; i++) {
+            const sparkle = document.createElement('div');
+            sparkle.classList.add('tiny-sparkle');
+            
+            const randomColor = vibrantColors[Math.floor(Math.random() * vibrantColors.length)];
+            const secondaryGlow = vibrantColors[Math.floor(Math.random() * vibrantColors.length)];
+
+            sparkle.style.backgroundColor = randomColor;
+            sparkle.style.boxShadow = `
+                0 0 10px 5px ${randomColor}, 
+                0 0 30px 10px ${secondaryGlow}
+            `;
+
+            const size = Math.random() * 10 + 3; 
+            sparkle.style.setProperty('--sparkle-size', `${size}px`);
+
+            const startX = Math.random() * 120 - 10; 
+            sparkle.style.setProperty('--sparkle-start-x', `${startX}vw`);
+            sparkle.style.setProperty('--sparkle-offset-x1', `${(Math.random() - 0.5) * 40}vw`);
+            sparkle.style.setProperty('--sparkle-offset-x2', `${(Math.random() - 0.5) * 40}vw`);
+            sparkle.style.setProperty('--sparkle-offset-x3', `${(Math.random() - 0.5) * 40}vw`);
+            sparkle.style.setProperty('--sparkle-offset-x4', `${(Math.random() - 0.5) * 40}vw`);
+
+            sparkle.style.animationDelay = `${Math.random() * 7}s`; 
+            sparkle.style.animationDuration = `${Math.random() * 3 + 4}s`; 
+
+            particleContainer.appendChild(sparkle);
+        }
+    }
+
+
+    /* =========================================================================================
+      NAVIGATION & PAGE SWITCHING (Retained)
+    ========================================================================================= */
+    document.querySelectorAll('nav ul li').forEach(item => {
+        item.addEventListener('click', () => {
+            const pageId = item.getAttribute('data-page');
+            showPage(pageId, item);
+        });
+    });
+
+    function showPage(pageId, navItem = null){
+        document.querySelectorAll("section").forEach(sec => {
+             sec.classList.remove("active");
+        });
+        
+        const targetSection = document.getElementById(pageId);
+        if (targetSection) targetSection.classList.add("active");
+        
+        window.scrollTo(0,0);
+        
+        document.querySelectorAll("nav ul li").forEach(li => li.classList.remove("active-nav"));
+        if(navItem) {
+            navItem.classList.add("active-nav");
+        } else {
+            const navElement = document.querySelector(`nav ul li[data-page="${pageId}"]`);
+            if (navElement) navElement.classList.add('active-nav');
+        }
+    }
+
+    /* =========================================================================================
+      SHOP & CART LOGIC (Retained)
+    ========================================================================================= */
+    const productDisplay = document.getElementById('product-display');
+    const tabButtons = document.querySelectorAll('.tab-button');
+    let cart = JSON.parse(localStorage.getItem('skinovaCart') || "[]");
+    
+    function updateCartBadge() {
+        const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+        const cartCountElement = document.getElementById('cartCount');
+        cartCountElement.innerText = totalItems;
+        
+        if (totalItems > 0) {
+            cartCountElement.classList.add('pulse');
+            setTimeout(() => {
+                cartCountElement.classList.remove('pulse');
+            }, 500);
+        } else {
+            cartCountElement.classList.remove('pulse');
+        }
+    }
+
+
+    function createProductCard(product) {
+        const imageUrl = product.img; 
+        
+        return `
+            <div class="product-card">
+                <img src="${imageUrl}" alt="${product.name}">
+                <h3>${product.name}</h3>
+                <p>${product.price} บาท</p>
+                <button onclick="addToCart('${product.name}', ${product.price})">Add to Cart</button>
+            </div>
+        `;
+    }
+
+    function renderProducts(category) {
+        productDisplay.innerHTML = '';
+        const filteredProducts = productsData.filter(p => p.category === category);
+        filteredProducts.forEach(product => {
+            productDisplay.innerHTML += createProductCard(product);
+        });
+    }
+
+    tabButtons.forEach(button => {
+        button.addEventListener('click', () => {
+            tabButtons.forEach(btn => btn.classList.remove('active'));
+            button.classList.add('active');
+            renderProducts(button.getAttribute('data-category'));
+        });
+    });
+
+    function addToCart(name, price) {
+        const existingItem = cart.find(item => item.name === name);
+
+        if (existingItem) {
+            existingItem.quantity += 1;
+        } else {
+            cart.push({ name, price, quantity: 1 });
+        }
+        localStorage.setItem('skinovaCart', JSON.stringify(cart));
+        updateCartBadge(); 
+    }
+
+    function updateCartQuantity(index, delta) {
+        cart[index].quantity += delta;
+        if (cart[index].quantity <= 0) {
+            removeFromCart(index);
+        } else {
+            localStorage.setItem('skinovaCart', JSON.stringify(cart));
+            updateCartBadge(); 
+            showCart(); 
+        }
+    }
+
+    function removeFromCart(index) {
+        cart.splice(index, 1);
+        localStorage.setItem('skinovaCart', JSON.stringify(cart));
+        updateCartBadge(); 
+        showCart();
+    }
+
+    function showCart() {
+        let cartItemsContainer = document.getElementById('cartItems');
+        cartItemsContainer.innerHTML = '';
+        let total = 0;
+
+        if (cart.length === 0) {
+            cartItemsContainer.innerHTML = "<p style='color:#777; text-align:center;'>ตะกร้าว่าง</p>";
+        } else {
+            cart.forEach((item, i) => {
+                const itemTotal = item.price * item.quantity;
+                total += itemTotal;
+
+                let div = document.createElement('div');
+                div.className = 'cart-item';
+                div.innerHTML = `
+                    <span style="flex: 1;">${item.name}</span>
+                    <span class="cart-item-controls" style="width: 140px; text-align: right;">
+                        <button onclick="updateCartQuantity(${i}, -1)" style="background:#ddd; color:var(--text-color);">-</button>
+                        <span style="padding: 0 5px; font-weight: bold;">${item.quantity}</span>
+                        <button onclick="updateCartQuantity(${i}, 1)" style="background:var(--accent-pink); color:var(--primary-rose);">+</button>
+                    </span>
+                    <span style="font-weight:bold; width: 80px; text-align: right;">${itemTotal} บ.</span>
+                    <button onclick="removeFromCart(${i})" style="width: 30px; margin-left: 10px; background: #E0E0E0; color: #777; padding: 5px;">X</button>
+                `;
+                cartItemsContainer.appendChild(div);
+            });
+        }
+
+        document.getElementById('cartTotal').innerText = `ยอดรวม: ${total} บาท`;
+        document.getElementById('cartPopup').style.display = 'block';
+    }
+
+    function closeCart() {
+        document.getElementById('cartPopup').style.display = 'none';
+    }
+    
+    // =========================================================================================
+    // *REPLACED/COMBINED FUNCTION*: confirmAndPrintOrder() - Combines Checkout and PrintBill logic
+    // (Replacing the original functionality of the 'checkout' button)
+    // =========================================================================================
+    function confirmAndPrintOrder() {
+        if (cart.length === 0) {
+            alert("ตะกร้าว่างเปล่า ไม่สามารถยืนยันคำสั่งซื้อได้ค่ะ");
+            return;
+        }
+
+        // 1. Get and Validate Customer Info
+        const name = document.getElementById('customerName').value.trim();
+        const phone = document.getElementById('customerPhone').value.trim();
+        const address = document.getElementById('customerAddress').value.trim();
+        
+        if (!name || !phone || !address) {
+            alert("กรุณากรอก ชื่อ-นามสกุล, เบอร์โทรศัพท์ และที่อยู่จัดส่ง ให้ครบถ้วนค่ะ");
+            return;
+        }
+        
+        // 2. Print the Bill (MUST be called before clearing the cart)
+        printBill(); 
+
+        // 3. Display Confirmation Message
+        const cartTotalText = document.getElementById('cartTotal').innerText;
+        alert(`🎉 คำสั่งซื้อของคุณมูลค่า ${cartTotalText} เสร็จสมบูรณ์ และกำลังเปิดหน้าต่างพิมพ์ใบเสร็จ!\n\nข้อมูลจัดส่ง:\nชื่อ: ${name}\nที่อยู่: ${address}\nโทร: ${phone}\n\nขอบคุณที่เลือก SKINOVA ค่ะ`);
+
+        // 4. Clear Cart and Close Popup
+        cart = [];
+        localStorage.setItem('skinovaCart', JSON.stringify(cart));
+        updateCartBadge(); 
+        closeCart();
+    }
+    
+    // *ALIAS/LEGACY FUNCTION*: checkout() is kept as an alias for safety
+    function checkout() {
+        confirmAndPrintOrder(); 
+    }
+    
+    // =========================================================================================
+    // *ADJUSTED FUNCTION*: printBill() with New VAT/Total and Signature Formatting (Final Version)
+    // =========================================================================================
+    function printBill() {
+        if (cart.length === 0) {
+            alert("ตะกร้าว่างเปล่า ไม่สามารถพิมพ์บิลได้ค่ะ");
+            return;
+        }
+        
+        // Get Customer Info (Use default if not filled)
+        const customerName = document.getElementById('customerName').value.trim() || "ระบุ";
+        const customerPhone = document.getElementById('customerPhone').value.trim() || "ระบุ";
+        const customerAddress = document.getElementById('customerAddress').value.trim() || "ระบุ";
+
+        const orderId = 'SKN-' + Math.floor(Math.random() * 10000000000).toString().padStart(10, '0');
+        let totalBeforeVat = 0;
+        
+        // 1. Calculate Total Before VAT
+        cart.forEach(item => {
+            totalBeforeVat += item.price * item.quantity;
+        });
+
+        // 2. Calculate VAT (7%) and Grand Total
+        const vatRate = 0.07;
+        const vatAmount = totalBeforeVat * vatRate;
+        const totalGrand = totalBeforeVat + vatAmount; 
+
+        
+        let billContent = `
+            <style>
+                @page { size: auto; margin: 20mm; }
+                body { font-family: 'Noto Sans Thai', sans-serif; margin: 0; padding: 0; background: #FFFEF5; } 
+                .bill-container { 
+                    width: 100%; max-width: 650px; margin: 0 auto; padding: 30px; 
+                    border: 4px solid #A57D84; 
+                    box-shadow: 0 0 20px rgba(0,0,0,0.1); 
+                    background: #fff;
+                }
+                h1 { text-align: center; color: #A57D84; font-size: 2.2em; margin-bottom: 5px; font-family: 'Lora', serif; letter-spacing: 3px; }
+                h2 { text-align: center; font-size: 1.2em; color: #B89C6F; margin-bottom: 30px; border-bottom: 1px solid #F0CFCF; padding-bottom: 10px;}
+                p { font-size: 0.9em; margin: 8px 0;}
+                table { width: 100%; border-collapse: collapse; margin-top: 20px; border: 1px solid #F0CFCF; }
+                th, td { padding: 10px 12px; text-align: left; font-size: 0.9em; }
+                th { 
+                    background-color: #F0CFCF; 
+                    color: #333; 
+                    font-weight: 700; 
+                    border-bottom: 2px solid #A57D84; 
+                    text-transform: uppercase;
+                }
+                td { border-bottom: 1px solid #F7F7F7; }
+                
+                /* --- Customer Info Box --- */
+                .customer-info-box {
+                    margin-top: 20px; 
+                    border: 1px solid #ccc; 
+                    padding: 10px; 
+                    border-radius: 5px; 
+                    background-color: #fcfcfc;
+                }
+
+                /* --- Vat & Total Rows Styling --- */
+                .vat-row td { 
+                    font-weight: 500 !important; 
+                    background-color: #f9f9f9 !important; 
+                    color: #555 !important;
+                    font-size: 0.95em !important;
+                }
+                .total-row td { 
+                    font-weight: bold; 
+                    border-top: 3px double #A57D84; 
+                    border-bottom: 3px double #A57D84; 
+                    background-color: #FFFAFA; 
+                    font-size: 1.2em; 
+                    color: #A57D84;
+                }
+                
+                /* --- Signature Block Styling --- */
+                .signature-block {
+                    display: flex; 
+                    justify-content: space-around; 
+                    margin-top: 60px; 
+                    font-size: 0.9em;
+                }
+                .signature-box {
+                    text-align: center; 
+                    width: 45%;
+                }
+                .signature-line {
+                    border-bottom: 1px solid #000; 
+                    margin: 0 auto 5px auto; 
+                    width: 80%;
+                }
+
+                .footer { text-align: center; margin-top: 40px; font-size: 0.85em; color: #444; }
+                .footer p:last-child { color: #B89C6F; font-weight: 700; }
+                
+                @media print {
+                    .bill-container { box-shadow: none; border: 1px solid #999; }
+                    body { background: #fff; }
+                }
+
+            </style>
+            <div class="bill-container">
+                <h1>SKINOVA</h1>
+                <h2>ใบกำกับภาษี/ใบเสร็จรับเงิน (TAX INVOICE/RECEIPT)</h2>
+                <p><strong>เลขประจำตัวผู้เสียภาษีร้าน:</strong> 0-1234-56789-001</p>
+                <p><strong>เลขคำสั่งซื้อ:</strong> ${orderId}</p> 
+                <p><strong>วันที่:</strong> ${new Date().toLocaleDateString('th-TH', { year: 'numeric', month: 'long', day: 'numeric' })}</p>
+                <p><strong>เวลา:</strong> ${new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit', hour12: false })} น.</p>
+                
+                <div class="customer-info-box">
+                    <p><strong>ชื่อลูกค้า:</strong> ${customerName}</p>
+                    <p><strong>เบอร์โทรศัพท์:</strong> ${customerPhone}</p>
+                    <p><strong>ที่อยู่จัดส่ง:</strong> ${customerAddress}</p>
+                </div>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th style="width: 50%;">รายการสินค้า</th>
+                            <th style="text-align: right;">ราคา/ชิ้น</th>
+                            <th style="text-align: center;">จำนวน</th>
+                            <th style="text-align: right;">รวม (ไม่รวม VAT)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+        `;
+
+        cart.forEach(item => {
+            const itemTotal = item.price * item.quantity;
+            billContent += `
+                <tr>
+                    <td>${item.name}</td>
+                    <td style="text-align: right;">${item.price.toFixed(2)} บาท</td>
+                    <td style="text-align: center;">${item.quantity}</td>
+                    <td style="text-align: right;">${itemTotal.toFixed(2)} บาท</td>
+                </tr>
+            `;
+        });
+
+        billContent += `
+                    </tbody>
+                    <tfoot>
+                        <tr class="vat-row">
+                            <td colspan="3" style="text-align: right;">ยอดรวมสินค้าก่อน VAT</td>
+                            <td style="text-align: right;">${totalBeforeVat.toFixed(2)} บาท</td>
+                        </tr>
+                        <tr class="vat-row">
+                            <td colspan="3" style="text-align: right;">ภาษีมูลค่าเพิ่ม (VAT 7%)</td>
+                            <td style="text-align: right;">${vatAmount.toFixed(2)} บาท</td>
+                        </tr>
+                        <tr class="total-row">
+                            <td colspan="3" style="text-align: right;">ยอดรวมทั้งสิ้น (Grand Total)</td>
+                            <td style="text-align: right;">${totalGrand.toFixed(2)} บาท</td>
+                        </tr>
+                    </tfoot>
+                </table>
+                
+                <div class="signature-block">
+                    <div class="signature-box">
+                        <p class="signature-line"></p>
+                        <p>(............................................)</p>
+                        <p>ลายเซ็นผู้รับสินค้า (Customer Signature)</p>
+                        <p>วันที่: ......./......./.......</p>
+                    </div>
+                    <div class="signature-box">
+                        <p class="signature-line"></p>
+                        <p>(............................................)</p>
+                        <p>ลายเซ็นผู้มีอำนาจ (Authorized Signature)</p>
+                        <p>วันที่: ......./......./.......</p>
+                    </div>
+                </div>
+                <div class="footer">
+                    <p>ขอบคุณที่ให้ SKINOVA ดูแลออร่าของคุณค่ะ ✨</p>
+                    <p>Glow Like a Star, Smell Like a Dream.</p>
+                </div>
+            </div>
+        `;
+
+        const printWindow = window.open('', '_blank');
+        printWindow.document.write('<html><head><title>SKINOVA Bill</title></head><body>');
+        printWindow.document.write(billContent);
+        printWindow.document.write('</body></html>');
+        printWindow.document.close();
+        
+        setTimeout(() => {
+            printWindow.print();
+        }, 500);
+    }
+
+
+    /* =========================================================================================
+      REVIEWS & QUIZ LOGIC (Retained)
+    ========================================================================================= */
+    const reviewGrid = document.getElementById('review-grid');
+
+    function getStars(rating) {
+        let stars = '';
+        for (let i = 0; i < 5; i++) {
+            stars += i < rating ? '<span style="color: var(--primary-rose);">★</span>' : '☆';
+        }
+        return stars;
+    }
+
+    function renderReviews() {
+        reviewGrid.innerHTML = '';
+        reviewsData.forEach(review => {
+            reviewGrid.innerHTML += `
+                <div class="review-card-new">
+                    <div class="rating">${getStars(review.rating)}</div>
+                    <p>${review.text}</p>
+                    <div class="author">
+                        - ${review.author} 
+                        <span style="font-weight:400; font-style:italic; color:#777;"> (สินค้า: ${review.product})</span>
+                    </div>
+                </div>
+            `;
+        });
+    }
+
+    function showQuizResult(){
+        const q1 = document.getElementById('q1').value; 
+        const q2 = document.getElementById('q2').value; 
+
+        let categoryResult = "";
+        let recommendation = "";
+
+        if (q1 === "" || q2 === "") {
+            document.getElementById('quizResult').innerHTML = "โปรดเลือกคำตอบให้ครบถ้วนก่อนค่ะ";
+            return;
+        }
+
+        if (q2 === "ป้องกันแสงแดด") {
+            categoryResult = "กันแดด";
+            recommendation = "คุณต้องการโลชั่น SPF สูงเพื่อปกป้องผิว แนะนำหมวด **โลชั่นกันแดด**";
+        } else if (q2 === "ผิวกระจ่างใส") {
+            categoryResult = "ผิวขาว";
+            recommendation = "คุณต้องการความสว่างเร่งด่วน แนะนำหมวด **โลชั่นผิวขาว** หรือ **โลชั่นโทนอัพ**";
+        } else if (q2 === "กลิ่นหอมติดทน") {
+            categoryResult = "ผิวหอม";
+            recommendation = "คุณต้องการสร้างเสน่ห์ด้วยกลิ่นหอมหรูติดทน แนะนำหมวด **โลชั่นผิวหอม**";
+        } else if (q2 === "เพิ่มความชุ่มชื้น") {
+            categoryResult = "ชุ่มชื่น";
+            recommendation = "คุณต้องการบำรุงผิวที่แห้ง/ขาดน้ำ แนะนำหมวด **โลชั่นผิวชุ่มชื่น** ค่ะ";
+        } else {
+            categoryResult = "ผิวขาว";
+            recommendation = "เราแนะนำสูตร **โลชั่นผิวขาว** เพื่อเพิ่มความไบรท์อีกขั้นค่ะ!";
+        }
+
+        document.getElementById('quizResult').innerHTML = `
+            👑 **คำแนะนำสำหรับคุณ:** ${recommendation} <br> 
+            <button onclick="showPage('shop'); renderProducts('${categoryResult}');" style="margin-top: 15px;">ดูสินค้าหมวด ${categoryResult}</button>
+        `;
+    }
+
+    /* =========================================================================================
+      INITIALIZATION 
+    ========================================================================================= */
+    window.onload = () => {
+        renderProducts('ผิวขาว'); 
+        renderReviews(); 
+        createParticles(); 
+        updateCartBadge(); 
+        showPage('home', document.querySelector('nav ul li[data-page="home"]'));
+    }
+</script>
+
+</body>
+</html>
